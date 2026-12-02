@@ -66,3 +66,17 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   (32 under Mon–Fri). Dee 45/40 and Eli 20/0 are the same either way. The rule lives
   in one place in capacitySQL.
 - Weekend end dates are not an anomaly: random 4–14 day lengths from a Monday.
+
+## Capacity endpoint
+
+- Shape: `weeks[]` once, then per person `weekly_hours` once + `allocated[]` aligned to
+  `weeks`. Capacity is undated, so repeating it per week would suggest it can vary.
+  Over/under is not in the payload: it is one comparison, and leaving it to the client means
+  a capacity edit never invalidates allocations (they don't depend on capacity).
+- Paged by person (`limit` default 50, max 500, ordered by name) with `total`; range capped
+  at 105 weeks (~2 years). Production is thousands of people, so the page bounds the work.
+  Whole roster × whole data span (500 × 84 weeks) is 0.4s / 130KB; a 50-person quarter 12ms.
+- Allocation expands each assignment into days and regroups by ISO week in SQL, summing
+  `numeric` and casting to float only at the end, so Dee's 14×0.3125 + 0.625 stays exactly 5.
+- Verified: Ana 56/0/30, Bo 0/48/8, Cem 0/4/12, Dee 0/45/40, Eli 0/20/0 for weeks
+  2025-12-29, 2026-01-05, 2026-01-12.
