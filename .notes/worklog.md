@@ -135,3 +135,13 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   refetches; intercepted 500 and aborted request both keep the old value; reload shows the
   saved value. Test person restored to 20h after.
 - Not handled: two managers editing the same person (last write wins, no conflict check).
+
+## Frontend tests
+
+- `docker compose exec web npm test`. Covered: the over/under rule (planted cases and 0h),
+  ISO-week maths incl. a year boundary, DST and the manager's local "today", range limits,
+  the save-vs-load race, and the edit flow (recolour with no refetch; failed save keeps both
+  the stored and the typed value; API reason shown for a 400).
+- Used `fireEvent`, not user-event: it isn't installed and wasn't worth a new dependency.
+- Noticed: a 400 surfaces the API text "weekly_hours must be…" with the field name. Only
+  reachable if the client-side check is bypassed, so left as is.
