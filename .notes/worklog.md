@@ -93,3 +93,16 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   0.25 keeps "37.5" possible without inviting 37.4999.
 - Overwrites the single undated value, so the change applies to every week, past included
   (see spec-review notes for why that's wrong and what the fix would be).
+
+## Grid
+
+- Over/under rule lives in one function (`web/src/status.ts`); it compares, never divides.
+  0h booked against 0h capacity is neutral, not green: nothing to offer, nothing wrong.
+- Every cell carries text ("16h over", "32h free", "full") so status doesn't rely on colour.
+- First screenshot: almost every cell is green (most person-weeks are under), so a pale red
+  got lost. Made red stronger and added a red edge; green kept soft. Over is what a manager
+  must not miss; "free" is secondary.
+- Previous data stays on screen (dimmed) while a new range or page loads; a failed load
+  shows the error with a retry button, without blanking what was there.
+- Dates are handled as YYYY-MM-DD strings with UTC maths (`dates.ts`), so a manager's
+  time zone can't shift a week.
