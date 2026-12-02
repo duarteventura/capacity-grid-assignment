@@ -279,3 +279,95 @@ thead .col-name {
 .range-problem {
   color: var(--error-fg);
 }
+
+/* Capacity editing */
+
+td.col-capacity {
+  position: relative;
+  padding: 0.25rem 0.4rem;
+  vertical-align: middle;
+  min-width: 5.5rem;
+}
+
+.capacity-button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  width: 100%;
+  justify-content: flex-end;
+  padding: 0.25rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.capacity-edit {
+  font-size: 0.8rem;
+  color: var(--muted);
+  opacity: 0.45;
+}
+
+.capacity-button:hover,
+.capacity-button:focus-visible {
+  border-color: var(--line);
+}
+
+.capacity-button:hover .capacity-edit,
+.capacity-button:focus-visible .capacity-edit {
+  opacity: 1;
+}
+
+/* The editor floats over the grid so opening it never shifts the columns. */
+.capacity-form {
+  position: absolute;
+  z-index: 4;
+  top: 0.15rem;
+  right: 0.25rem;
+  width: 15rem;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  text-align: left;
+}
+
+.capacity-form-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.capacity-form-row {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.capacity-form input {
+  width: 5rem;
+  font: inherit;
+  padding: 0.15rem 0.3rem;
+  text-align: right;
+}
+
+.capacity-form button {
+  padding: 0.15rem 0.5rem;
+}
+
+.capacity-hint,
+.capacity-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  white-space: normal;
+}
+
+.capacity-hint {
+  color: var(--muted);
+}
+
+.capacity-error {
+  color: var(--error-fg);
+}

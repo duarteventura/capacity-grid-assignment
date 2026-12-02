@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import { ApiError, fetchCapacity, type CapacityResponse } from './api'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError, fetchCapacity, type CapacityResponse, type Person } from './api'
+import { CapacityEditor } from './CapacityEditor'
 import { formatShortDay } from './dates'
+import { withSavedHours, setWeeklyHours, type SavedHours } from './savedHours'
 import { formatHours, statusLabel, weekStatus } from './status'
 
 type Props = {
@@ -19,17 +21,26 @@ type Load =
 // shows hours booked that week, coloured red when over the person's capacity
 // and green when under it (room for more work). People are paged; the
 // production roster runs to thousands.
+//
+// Weekly hours are editable in place. A save patches the returned value into
+// the data already on screen and every cell's colour follows from it; nothing
+// is refetched, because allocations don't depend on capacity.
 export function CapacityGrid({ from, to }: Props) {
   const [offset, setOffset] = useState(0)
   const [load, setLoad] = useState<Load>({ state: 'loading', data: null })
   const [retry, setRetry] = useState(0)
 
+  // Orders loads and saves so a load already in flight can't undo a save.
+  const clock = useRef(0)
+  const saved = useRef<SavedHours>(new Map())
+
   useEffect(() => {
     const controller = new AbortController()
+    const startedTick = ++clock.current
     // Keep showing the previous data while the next range loads.
     setLoad((prev) => ({ state: 'loading', data: prev.data }))
     fetchCapacity({ from, to, limit: PAGE_SIZE, offset }, controller.signal)
-      .then((data) => setLoad({ state: 'ready', data }))
+      .then((data) => setLoad({ state: 'ready', data: withSavedHours(data, saved.current, startedTick) }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
         const message = err instanceof ApiError ? err.message : 'Something went wrong loading capacity.'
@@ -37,6 +48,11 @@ export function CapacityGrid({ from, to }: Props) {
       })
     return () => controller.abort()
   }, [from, to, offset, retry])
+
+  const onSaved = useCallback((person: Person) => {
+    saved.current.set(person.id, { hours: person.weekly_hours, tick: ++clock.current })
+    setLoad((prev) => (prev.data ? { ...prev, data: setWeeklyHours(prev.data, person.id, person.weekly_hours) } : prev))
+  }, [])
 
   const { data } = load
 
@@ -82,7 +98,9 @@ export function CapacityGrid({ from, to }: Props) {
                     <th scope="row" className="col-name">
                       {person.name}
                     </th>
-                    <td className="col-capacity">{formatHours(person.weekly_hours)}</td>
+                    <td className="col-capacity">
+                      <CapacityEditor person={person} onSaved={onSaved} />
+                    </td>
                     {person.allocated.map((hours, i) => {
                       const status = weekStatus(hours, person.weekly_hours)
                       return (

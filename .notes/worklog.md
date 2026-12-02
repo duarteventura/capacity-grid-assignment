@@ -114,3 +114,24 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
 - Trade-off: the default range (today, 2026-12-02) is not where the planted Ana–Eli cases
   live; they show 0h there. `/?from=2025-12-29&to=2026-01-16` opens them. The scaffold's
   App.tsx used that fixed range; replaced because a planning tool should open on now.
+
+## Editing weekly hours
+
+- After-save strategy: patch what's on screen with the value the PATCH returns; no refetch.
+  Safe because allocations don't depend on capacity, so the one changed number is the
+  only thing that can change, and every cell's colour is re-derived from it.
+- Not optimistic: the old value stays until the server confirms. A failed save keeps the
+  editor open with what the manager typed, says why, and states the value still stored
+  ("Fatima Al-Rashid still has 44h"). 5xx gets a plain "try again"; 4xx shows the API's
+  reason; network failure says the server couldn't be reached.
+- Race handled: a range/page load already in flight when a save lands could carry the old
+  value back. Loads and saves take ticks from one counter; a save newer than the load wins
+  (`savedHours.ts`).
+- Tried: browser-native number validation (min/max/step). It blocked submit silently and
+  left the previous error on screen. Switched to `noValidate` + the same rules in code.
+- Tried: editor inline in the cell. Widened the column and shifted every row on open.
+  Now a popover anchored to the cell, with the person's name in it since it covers the name.
+- Verified in headless Chromium: 42h on 20h flips red→green on saving 44h with zero
+  refetches; intercepted 500 and aborted request both keep the old value; reload shows the
+  saved value. Test person restored to 20h after.
+- Not handled: two managers editing the same person (last write wins, no conflict check).
