@@ -80,3 +80,6 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   `numeric` and casting to float only at the end, so Dee's 14×0.3125 + 0.625 stays exactly 5.
 - Verified: Ana 56/0/30, Bo 0/48/8, Cem 0/4/12, Dee 0/45/40, Eli 0/20/0 for weeks
   2025-12-29, 2026-01-05, 2026-01-12.
+- Tests: `docker compose exec api go test ./...` (the api image is the Go toolchain with the
+  source at /src and DATABASE_URL set). The DB test pins the five planted people; checked it
+  fails if the Mon–Fri filter comes back (Ana 40, Bo 32).
