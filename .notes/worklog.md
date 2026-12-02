@@ -83,3 +83,13 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
 - Tests: `docker compose exec api go test ./...` (the api image is the Go toolchain with the
   source at /src and DATABASE_URL set). The DB test pins the five planted people; checked it
   fails if the Mon–Fri filter comes back (Ana 40, Bo 32).
+
+## PATCH /api/people/{id}
+
+- Body `{"weekly_hours": n}`, returns the stored person. Validation lives here because the
+  schema has no CHECKs: 0–168 (hours in a week), quarter-hour steps, unknown fields and
+  trailing JSON rejected, missing field is an error rather than a silent 0.
+- Quarter-hour steps are my call, not the spec's: seed values are all whole numbers, and
+  0.25 keeps "37.5" possible without inviting 37.4999.
+- Overwrites the single undated value, so the change applies to every week, past included
+  (see spec-review notes for why that's wrong and what the fix would be).
