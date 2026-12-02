@@ -1,17 +1,25 @@
+import { useEffect, useState } from 'react'
 import { CapacityGrid } from './CapacityGrid'
+import { RangeControls } from './RangeControls'
+import { rangeFromURL, type Range } from './range'
 
-// The range the grid loads. Widen it if you want to see more.
-const FROM = '2025-12-29'
-const TO = '2026-01-16'
-
+// Opens on this week and the five after it, unless the URL names a range
+// (?from=YYYY-MM-DD&to=YYYY-MM-DD), so any view can be bookmarked or shared.
 export function App() {
+  const [range, setRange] = useState<Range>(() => rangeFromURL(window.location.search))
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('from', range.from)
+    url.searchParams.set('to', range.to)
+    window.history.replaceState(null, '', url)
+  }, [range])
+
   return (
     <main>
       <h1>Team capacity</h1>
-      <p className="range">
-        {FROM} to {TO}
-      </p>
-      <CapacityGrid from={FROM} to={TO} />
+      <RangeControls range={range} onChange={setRange} />
+      <CapacityGrid from={range.from} to={range.to} />
     </main>
   )
 }

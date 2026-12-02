@@ -106,3 +106,11 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   shows the error with a retry button, without blanking what was there.
 - Dates are handled as YYYY-MM-DD strings with UTC maths (`dates.ts`), so a manager's
   time zone can't shift a week.
+- Range: opens on this week + 5 (managers look ahead: "before the week starts"), range kept
+  in the URL so a view can be shared or bookmarked. Week buttons shift both ends by 7 days.
+  Free From/To pickers; the note under them states the whole Mon–Sun span actually shown.
+  Invalid ranges (reversed, > 105 weeks, half-typed) show why and keep the last good grid
+  instead of firing a request that would 400.
+- Trade-off: the default range (today, 2026-12-02) is not where the planted Ana–Eli cases
+  live; they show 0h there. `/?from=2025-12-29&to=2026-01-16` opens them. The scaffold's
+  App.tsx used that fixed range; replaced because a planning tool should open on now.
