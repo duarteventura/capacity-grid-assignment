@@ -46,3 +46,23 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   Proper fix is effective-dated capacity (a `(person_id, effective_from, weekly_hours)`
   table, end derived from the next row). Not built: schema is fixed input and the
   reviewers rebuild with their own copy. Flagged only.
+- Correction to the "not round, rejected" entry above: two people prove nothing. Re-checked
+  on every 10th person, all booked weeks (1,356 person-weeks). Literal reading: allocation
+  equals weekly_hours exactly in 14.2% (part-timers included), ≥150% in 6.9%.
+  Fraction-of-day reading: exact in 0.4%, ≥150% in 25.7%. Literal reading stays. Still
+  unexplained: literal median allocated/capacity is 0.60.
+- Odd rates (0.3125 ×14, 0.625 ×1) are one booking: Dee, Corvus, Wed–Fri 2026-01-07→09 =
+  exactly 5.0h/day. Same "14 equal pieces + remainder" split as Ana's 8h/day. Not bad data;
+  a precision check. Sum in numeric, never round or dedupe.
+- Assignment ids 1–10 are hand-made edge cases for people 1–5 (Ana weekend, Bo cross-week,
+  Cem part-time single day, Dee overlap + precision, Eli zero capacity), all inside the
+  default range in App.tsx. Bulk data starts at id 11. These are the test fixtures.
+- **Decision changed (human's call): allocation counts on all 7 days, not Mon–Fri.**
+  Assignments run 1–14 days from a Monday (63% longer than a week) with nothing marking
+  days off, so the only literal reading is hours_per_day on every date in the range.
+  Imposing a working week would be an invented rule. Cost, knowingly accepted: the
+  data fits Mon–Fri better (exact match to weekly_hours 14.2% vs 2.7%), and the planted
+  cases change: Ana w/c 2025-12-29 = 56/40 (40 under Mon–Fri), Bo w/c 2026-01-05 = 48/40
+  (32 under Mon–Fri). Dee 45/40 and Eli 20/0 are the same either way. The rule lives
+  in one place in capacitySQL.
+- Weekend end dates are not an anomaly: random 4–14 day lengths from a Monday.
