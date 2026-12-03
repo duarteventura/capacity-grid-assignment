@@ -153,3 +153,10 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
   shows 48 with allocation unchanged at 45 (the property the grid's no-refetch save relies
   on), every error path returns its code and a JSON body, rejected PATCHes change nothing.
   Writes to the shared db and restores 40 in cleanup; tests in the package run sequentially.
+- Browser end-to-end (`e2e/grid_flow.py`): headless Chromium in the Playwright image,
+  joined to the Compose network (run command in e2e/README.md), so no change to the fixed
+  environment. Covers planted cases, week navigation, save without refetch + reload,
+  failed save (intercepted 500), validation. Restores Dee to 40h on exit.
+- Vite's dev server answers 403 to unknown Host headers ("web"), so the script resolves
+  the service name to an IP rather than touching vite.config.ts.
+- Optional by design: the Playwright image is ~1.5 GB, too heavy to make anyone pull.
