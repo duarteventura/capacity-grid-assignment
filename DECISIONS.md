@@ -20,6 +20,8 @@ and why?
 - There was no indication on how big this tool might grow, so I just looked at the current data and made decisions accordingly: production has thousands of people and two years of data so it will probably grow quite considerably.
 - No indication on how the grid should refresh.
 - No indication on what should happen when an edit fails, for some reason.
+- No indication of what should happen if two people edit values at the same time.
+- No definition of when a week starts or ends, so I assumed Monday to Sunday.
 
 
 
@@ -45,7 +47,6 @@ One concrete example. Every real session has one.
 
 - The agent insisted on defining a workweek as a Monday to Friday one, which I don't believe it is correct and there is also no seed data to support this.
 - The agent thought the hours_per_day field was a fraction-of-a-day value, which I had to correct.
-
 - The agent thought some of the data that resulted in over allocation was incorrect, but I had to indicate that detecting those in the grid is the purpose of the application, so it should be correct.
 - The agent wanted to implement a runtime script to change the schema and improve the application, which I don't think is correct and stopped it from doing it.
 
@@ -56,3 +57,5 @@ One concrete example. Every real session has one.
 - Implement better testing.
 - Implement some rules for agents working on the project, with more context on it's purpose.
 - Expand the app to also have budget per project, and be able to show going over or under budget.
+- Do a bit more of manual review of the code.
+- Improve the user experience and overall looks.
