@@ -145,3 +145,11 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
 - Used `fireEvent`, not user-event: it isn't installed and wasn't worth a new dependency.
 - Noticed: a 400 surfaces the API text "weekly_hours must be…" with the field name. Only
   reachable if the client-side check is bypassed, so left as is.
+
+## More tests
+
+- API end-to-end (`api/http_test.go`): the real routes (`routes()` extracted from main so the
+  test can't drift from the server) over HTTP against the seeded db. PATCH Dee 40→48, GET
+  shows 48 with allocation unchanged at 45 (the property the grid's no-refetch save relies
+  on), every error path returns its code and a JSON body, rejected PATCHes change nothing.
+  Writes to the shared db and restores 40 in cleanup; tests in the package run sequentially.

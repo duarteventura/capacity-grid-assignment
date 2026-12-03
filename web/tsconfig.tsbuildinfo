@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/CapacityEditor.tsx","./src/CapacityGrid.test.tsx","./src/CapacityGrid.tsx","./src/RangeControls.tsx","./src/api.ts","./src/dates.ts","./src/logic.test.ts","./src/main.tsx","./src/range.ts","./src/savedHours.ts","./src/status.ts"],"version":"5.9.3"}
