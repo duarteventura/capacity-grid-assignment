@@ -160,3 +160,14 @@ time, teams, or project budgets. Everything below is an assumption, not a spec.
 - Vite's dev server answers 403 to unknown Host headers ("web"), so the script resolves
   the service name to an IP rather than touching vite.config.ts.
 - Optional by design: the Playwright image is ~1.5 GB, too heavy to make anyone pull.
+
+## Schema proposals (docs/schema-proposals.md)
+
+- Not applied (schema is fixed); written up with evidence. Biggest: index assignments by
+  `(person_id, start_date) INCLUDE (end_date, hours_per_day)`. Current plan reads the whole
+  roster's assignments in range (22,515 for a quarter) to show 50 people (2,100). Tried the
+  index in a rolled-back transaction: index-only scan, page-sized reads.
+- Data fact found while measuring: every booking is exactly 15 rows (14 identical + 1
+  remainder, two distinct rates, no exceptions; 8,413 × 15 = 126,195), summing to ≤ 8h/day,
+  with no same-project overlaps for a person. Confirms summing all rows; collapsing would
+  cut the table 93%.
